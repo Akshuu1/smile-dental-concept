@@ -15,9 +15,11 @@ if(window.gsap&&window.ScrollTrigger){
    gsap.from('.hero h1 b',{yPercent:110,duration:1.4,ease:'expo.out',stagger:.12});
    gsap.from('.hero-media img',{scale:1.18,duration:2.2,ease:'expo.out'});
    gsap.from('.float',{scale:.6,opacity:0,duration:1.2,delay:.5,ease:'expo.out'});
-   const c=document.querySelector('.cmp'),sw={v:92};if(c)gsap.to(sw,{v:50,duration:2,delay:.4,ease:'power3.inOut',onStart:()=>c.style.setProperty('--x','92%'),onUpdate:()=>{if(!c.querySelector('input').dataset.used)c.style.setProperty('--x',sw.v+'%')}});
+   
    gsap.to('.float',{y:-110,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
   }
+  const c=document.querySelector('.cmp'),sw={v:92};
+  if(c)gsap.to(sw,{v:50,duration:2,ease:'power3.inOut',scrollTrigger:{trigger:c,start:'top 70%'},onUpdate:()=>{if(!c.querySelector('input').dataset.used)c.style.setProperty('--x',sw.v+'%')}});
   gsap.utils.toArray('.frame.par img').forEach(i=>gsap.fromTo(i,{yPercent:-12},{yPercent:0,ease:'none',scrollTrigger:{trigger:i.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
  });
 }

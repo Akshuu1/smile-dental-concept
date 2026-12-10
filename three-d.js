@@ -40,19 +40,19 @@ function clinic(root) {
   const { r, scene, camera, state, loop } = mount(root.querySelector('canvas'), 40);
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.environmentIntensity = .3; r.toneMappingExposure = .9;
-  scene.fog = new THREE.Fog('#e9dfce', 16, 34);
-  scene.add(new THREE.HemisphereLight('#fff6e8', '#9c8f78', .5));
-  const sun = new THREE.DirectionalLight('#ffe7c2', 1.9);
+  scene.fog = new THREE.Fog('#08201f', 15, 30);
+  scene.add(new THREE.HemisphereLight('#bfe8e2', '#0a2a2a', .75));
+  const sun = new THREE.DirectionalLight('#ffd2ac', 2.3);
   sun.position.set(6, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10 }); sun.shadow.bias = -.0004;
   scene.add(sun);
 
-  const ivory = mat('#f1ebe0'), champ = mat('#d9c7a6'), sage = mat('#7c8a73', { roughness: .8 }),
-    olive = mat('#3a4033'), wood = mat('#a9855a', { roughness: .5 }), white = mat('#f7f5ef', { roughness: .35 }),
-    brass = mat('#b08d57', { metalness: .9, roughness: .28 }), glow = mat('#fff4dc', { emissive: '#ffe7b8', emissiveIntensity: 1.6 }),
+  const ivory = mat('#1b5254'), champ = mat('#0f3a3c'), sage = mat('#2f8a85', { roughness: .6 }),
+    olive = mat('#06191a'), wood = mat('#c97f55', { roughness: .45 }), white = mat('#eef4f2', { roughness: .3 }),
+    brass = mat('#e09a6c', { metalness: .9, roughness: .28 }), glow = mat('#fff4dc', { emissive: '#ffe7b8', emissiveIntensity: 1.6 }),
     screen = mat('#1c231f', { emissive: '#5f8f86', emissiveIntensity: .55 });
 
-  mesh(scene, new THREE.PlaneGeometry(40, 16), mat('#cdb995', { roughness: .45 }), [0, 0, 2], [-Math.PI / 2, 0, 0]);
+  mesh(scene, new THREE.PlaneGeometry(40, 16), mat('#103b3d', { roughness: .32, metalness: .15 }), [0, 0, 2], [-Math.PI / 2, 0, 0]);
   // back wall with three arched niches
   const wall = new THREE.Shape(); wall.moveTo(-14, 0); wall.lineTo(14, 0); wall.lineTo(14, 6); wall.lineTo(-14, 6);
   for (const x of [-7.5, 0, 7.5]) {
@@ -64,13 +64,16 @@ function clinic(root) {
   mesh(scene, new THREE.TorusGeometry(1.6, .035, 10, 64, Math.PI), brass, [-7.5, 2.7, -2.98]);
   mesh(scene, new THREE.TorusGeometry(1.6, .035, 10, 64, Math.PI), brass, [0, 2.7, -2.98]);
 
+  for (const [x, y, z, power] of [[-7.5, 3.4, 0, 14], [0, 3, .4, 16], [5.2, 3.2, .2, 12], [0, 3.4, -3.9, 18], [-7.5, 3.4, -3.9, 14]]) {
+    const l = new THREE.PointLight('#ffb98c', power, 8, 1.6); l.position.set(x, y, z); scene.add(l);
+  }
   const plant = (x, z, s = 1) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
-    mesh(g, cyl(.34, .24, .7), mat('#b9a283'), [0, .35, 0]);
+    mesh(g, cyl(.34, .24, .7), mat('#d99a74'), [0, .35, 0]);
     const leaf = new THREE.SphereGeometry(.2, 16, 10);
     for (let i = 0; i < 38; i++) {
       const a = i * 2.4, h = .8 + (i % 13) * .095, rad = .14 + (i % 5) * .08;
-      mesh(g, leaf, i % 3 ? sage : mat('#5f6f55'), [Math.cos(a) * rad, h, Math.sin(a) * rad], [.5, a, .7]).scale.set(1, .22, .55);
+      mesh(g, leaf, i % 3 ? sage : mat('#1f6a5f'), [Math.cos(a) * rad, h, Math.sin(a) * rad], [.5, a, .7]).scale.set(1, .22, .55);
     }
   };
   const pendant = x => {
@@ -128,8 +131,9 @@ function clinic(root) {
   for (let i = 0; i < 12; i++) { const a = -1.25 + i * .227; mesh(scene, box(.07, .2, .02, .03), white, [7.5 + Math.sin(a) * .5, 2.28 - Math.cos(a) * .35, -2.81]); }
 
   // camera stops: [position, look-at]
+  const hero = root.classList.contains('is-hero');
   const stops = [
-    [V(0, 3, 11.5), V(0, 1.6, -1)], [V(-6, 2.3, 4.6), V(-7.4, 1.2, -1)], [V(-2.4, 2.2, 4), V(-3.6, .9, -1.4)],
+    hero ? [V(-1, 2.7, 8.6), V(-2.7, 1.5, -.6)] : [V(0, 3, 11.5), V(0, 1.6, -1)], [V(-6, 2.3, 4.6), V(-7.4, 1.2, -1)], [V(-2.4, 2.2, 4), V(-3.6, .9, -1.4)],
     [V(2, 2.7, 3.8), V(-.4, 1.3, -.6)], [V(3.2, 2.6, 3.6), V(5.5, 1.9, -1.5)]];
   const caps = [...root.querySelectorAll('.cap3d')], dots = [...root.querySelectorAll('.dots i')];
   const pos = stops[0][0].clone(), look = stops[0][1].clone(), p = V(0, 0, 0), l = V(0, 0, 0);
@@ -139,8 +143,13 @@ function clinic(root) {
     const k = THREE.MathUtils.clamp(-(box.top - 106) / (box.height - innerHeight + 106), 0, 1) * (stops.length - 1);
     const i = Math.min(Math.floor(k), stops.length - 2), f = THREE.MathUtils.smoothstep(k - i, .15, .85);
     p.lerpVectors(stops[i][0], stops[i + 1][0], f); l.lerpVectors(stops[i][1], stops[i + 1][1], f);
-    if (state.portrait) p.sub(l).multiplyScalar(1.12).add(l);
-    pos.lerp(p, calm ? 1 : .09); look.lerp(l, calm ? 1 : .09);
+    if (state.portrait) {
+      const first = hero ? Math.max(0, 1 - k) : 0; // phone: centre the chair, text sits below it
+      p.x += 3.3 * first; l.x += 3.9 * first; l.y -= 2.6 * first;
+      p.sub(l).multiplyScalar(1.12).add(l);
+    }
+    const ease = calm || on < 0 ? 1 : .09; // first frame starts on its mark
+    pos.lerp(p, ease); look.lerp(l, ease);
     camera.position.copy(pos); if (!calm) camera.position.x += Math.sin(t * .35) * .06; camera.lookAt(look);
     head.rotation.y = calm ? 0 : t * .7;
     const now = Math.round(k);
